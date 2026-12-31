@@ -1,0 +1,13 @@
+<article class="mp-card">
+    @Media
+    <div class="mp-card-body">
+        @if (Title is not null) { <h3 class="mp-card-title">@Title</h3> }
+        @ChildContent
+    </div>
+</article>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? Media { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

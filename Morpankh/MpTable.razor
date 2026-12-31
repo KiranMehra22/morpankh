@@ -1,0 +1,51 @@
+@typeparam TItem
+<div class="mp-table-wrap">
+    <table class="mp-table">
+        <caption>@Caption</caption>
+        <thead>
+            <tr>
+                @foreach (var column in Columns)
+                {
+                    <th scope="col" aria-sort="@(_sort == column ? (_descending ? "descending" : "ascending") : null)">
+                        <button type="button" @onclick="() => Sort(column)">
+                            @column.Title @(_sort == column ? (_descending ? "↓" : "↑") : "")
+                        </button>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Sorted)
+            {
+                <tr>
+                    @foreach (var column in Columns)
+                    {
+                        <td>@column.Value(item)</td>
+                    }
+                </tr>
+            }
+            @if (Items.Count == 0)
+            {
+                <tr><td colspan="@Columns.Count">No items yet.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<MpColumn<TItem>> Columns { get; set; } = [];
+    [Parameter, EditorRequired] public string Caption { get; set; } = "";
+
+    private MpColumn<TItem>? _sort;
+    private bool _descending;
+
+    private IEnumerable<TItem> Sorted => _sort is null ? Items
+        : _descending ? Items.OrderByDescending(_sort.Value) : Items.OrderBy(_sort.Value);
+
+    private void Sort(MpColumn<TItem> column)
+    {
+        _descending = _sort == column && !_descending;
+        _sort = column;
+    }
+}

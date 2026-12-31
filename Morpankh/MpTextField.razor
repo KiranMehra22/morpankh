@@ -1,0 +1,18 @@
+@inherits InputBase<string?>
+<div class="mp-field">
+    <label for="@_id">@Label</label>
+    <input id="@_id" @attributes="AdditionalAttributes" type="@Type" class="@CssClass" @bind="CurrentValueAsString" @bind:event="oninput" aria-describedby="@(_id)-error" />
+    <p id="@(_id)-error" class="mp-field-error">@string.Join(" ", EditContext.GetValidationMessages(FieldIdentifier))</p>
+</div>
+
+@code {
+    private readonly string _id = "mp-" + Guid.NewGuid().ToString("N");
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string Type { get; set; } = "text";
+
+    protected override bool TryParseValueFromString(string? value, out string? result, out string error)
+    {
+        (result, error) = (value, "");
+        return true;
+    }
+}

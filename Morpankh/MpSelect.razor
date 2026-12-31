@@ -1,0 +1,23 @@
+@typeparam TValue
+@inherits InputBase<TValue>
+<div class="mp-field">
+    <label for="@_id">@Label</label>
+    <select id="@_id" @attributes="AdditionalAttributes" class="@CssClass" @bind="CurrentValueAsString">
+        @ChildContent
+    </select>
+    <p class="mp-field-error">@string.Join(" ", EditContext.GetValidationMessages(FieldIdentifier))</p>
+</div>
+
+@code {
+    private readonly string _id = "mp-" + Guid.NewGuid().ToString("N");
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string error)
+    {
+        var ok = BindConverter.TryConvertTo<TValue>(value, System.Globalization.CultureInfo.CurrentCulture, out var parsed);
+        result = parsed!;
+        error = ok ? "" : $"Choose a valid {Label.ToLowerInvariant()}.";
+        return ok;
+    }
+}

@@ -1,0 +1,47 @@
+@inject IJSRuntime JS
+<main style="max-width:40rem;margin:auto;padding:1.5rem 1rem;display:grid;gap:1.25rem">
+    <h1>Morpankh demo <MpBadge>@_items.Count products</MpBadge></h1>
+    <MpSwitch Label="Dark theme" Value="_dark" ValueChanged="SetTheme" />
+
+    <MpCard Title="Add a product">
+    <EditForm Model="_input" OnValidSubmit="Add">
+        <DataAnnotationsValidator />
+        <MpTextField Label="Product name" @bind-Value="_input.Name" />
+        <MpSelect Label="Category" @bind-Value="_input.Category">
+            <option value="Phone">Phone</option>
+            <option value="Laptop">Laptop</option>
+        </MpSelect>
+        <MpButton type="submit">Add product</MpButton>
+    </EditForm>
+    </MpCard>
+
+    <MpTable Caption="Products" Items="_items" Columns="_columns" />
+
+    <MpModal Title="Product added" @bind-Open="_open">The product is in the table.</MpModal>
+</main>
+
+@code {
+    private bool _dark, _open;
+    private Input _input = new();
+    private readonly List<Input> _items = [];
+    private readonly MpColumn<Input>[] _columns = [new("Name", p => p.Name), new("Category", p => p.Category)];
+
+    private async Task SetTheme(bool dark)
+    {
+        _dark = dark;
+        await JS.InvokeVoidAsync("document.documentElement.setAttribute", "data-theme", dark ? "dark" : "light");
+    }
+
+    private void Add()
+    {
+        _items.Add(_input);
+        _input = new();
+        _open = true;
+    }
+
+    public class Input
+    {
+        [Required(ErrorMessage = "Enter a product name.")] public string? Name { get; set; }
+        public string Category { get; set; } = "Phone";
+    }
+}

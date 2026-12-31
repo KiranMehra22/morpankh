@@ -1,0 +1,6 @@
+<div class="mp-alert @(Danger ? "mp-alert-danger" : "")" role="@(Danger ? "alert" : "status")">@ChildContent</div>
+
+@code {
+    [Parameter] public bool Danger { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
